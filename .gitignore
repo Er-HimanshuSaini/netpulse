@@ -227,3 +227,7 @@ __marimo__/
 
 # NetPulse local SQLite database
 *.db
+
+# nginx run-time files when the dashboard runs locally
+app/frontend/logs/
+app/frontend/temp/

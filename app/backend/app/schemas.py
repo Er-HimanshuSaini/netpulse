@@ -56,3 +56,15 @@ class MonitorOut(BaseModel):
     ssl_days_left: int | None
     last_checked_at: datetime | None
     error: str | None
+
+
+class HistoryPoint(BaseModel):
+    at: datetime
+    response_ms: float
+
+
+class Alert(BaseModel):
+    monitor: str
+    status: str  # "down" or "up" (recovered)
+    at: datetime
+    error: str | None

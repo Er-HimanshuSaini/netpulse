@@ -13,9 +13,10 @@ from sqlalchemy.orm import Session
 
 from .checker import check_monitors, checker_loop
 from .database import Base, engine, get_db
+from .history import get_alerts, get_history
 from .metrics import build_metrics
 from .models import CheckResult, Monitor, utc_now
-from .schemas import MonitorCreate, MonitorOut
+from .schemas import Alert, HistoryPoint, MonitorCreate, MonitorOut
 
 
 @asynccontextmanager
@@ -104,3 +105,15 @@ def delete_monitor(monitor_id: int, db: Db) -> None:
 @app.get("/metrics")
 def metrics(db: Db) -> Response:
     return Response(build_metrics(list_monitors(db)), media_type=CONTENT_TYPE_LATEST)
+
+
+@app.get("/api/monitors/{monitor_id}/history")
+def monitor_history(monitor_id: int, db: Db) -> list[HistoryPoint]:
+    if db.get(Monitor, monitor_id) is None:
+        raise HTTPException(404, "Monitor not found")
+    return get_history(db, monitor_id)
+
+
+@app.get("/api/alerts")
+def list_alerts(db: Db) -> list[Alert]:
+    return get_alerts(db)

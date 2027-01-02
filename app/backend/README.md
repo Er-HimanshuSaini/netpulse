@@ -21,6 +21,8 @@ Open http://localhost:8000/docs
 | `GET /api/monitors` | List monitors with their current status |
 | `POST /api/monitors` | Add a monitor |
 | `DELETE /api/monitors/{id}` | Remove a monitor |
+| `GET /api/monitors/{id}/history` | Response times of the last 24 hours, averaged per 5 minutes |
+| `GET /api/alerts` | The 6 latest times a monitor went down or recovered |
 | `GET /api/health` | Liveness check |
 | `GET /metrics` | Numbers for Prometheus |
 
