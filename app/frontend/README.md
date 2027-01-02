@@ -10,7 +10,9 @@ nginx shows these files and passes every `/api/` request to the backend.
 | `public/style.css` | How it looks (dark and light) |
 | `public/app.js` | Gets the data and fills the page |
 | `public/chart.js` | Draws the response time chart |
-| `nginx.conf` | Web server and reverse proxy settings |
+| `nginx.conf` | Web server and reverse proxy settings (run without Docker) |
+| `nginx.docker.conf` | The same settings inside Docker |
+| `Dockerfile` | Packs the files above into an nginx image |
 
 ## Run it (Git Bash on Windows, without Docker)
 

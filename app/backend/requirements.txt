@@ -5,3 +5,4 @@ httpx==0.29.0
 certifi==2026.11.20
 dnspython==2.9.2
 prometheus-client==0.27.0
+psycopg[binary]==3.3.11
