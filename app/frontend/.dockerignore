@@ -1,0 +1,4 @@
+# Ignore everything, then allow only what the image needs.
+*
+!nginx.docker.conf
+!public
