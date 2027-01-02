@@ -14,6 +14,19 @@ uvicorn app.main:app --reload
 
 Open http://localhost:8000/docs
 
+## Test it
+
+With the virtual environment active:
+
+```bash
+pip install -r requirements-dev.txt
+pytest                # tests
+ruff check .          # lint
+ruff format .         # fix the formatting
+```
+
+GitHub Actions runs the same checks on every pull request.
+
 ## Endpoints
 
 | Endpoint | What it does |

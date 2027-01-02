@@ -1,5 +1,7 @@
 # netpulse
 
+[![CI](https://github.com/Er-HimanshuSaini/netpulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Er-HimanshuSaini/netpulse/actions/workflows/ci.yml)
+
 NetPulse checks websites and servers and shows their status on a dashboard.
 
 ## Run it with Docker
