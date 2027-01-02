@@ -1,6 +1,7 @@
 // NetPulse dashboard: asks the backend for data and shows it on the page.
 
 import { drawChart } from "./chart.js";
+import { setUpPorts, showSites } from "./ports.js";
 
 const REFRESH_MS = 10_000;
 const SSL_WARNING_DAYS = 14;
@@ -41,11 +42,12 @@ async function readError(response) {
 
 async function refresh() {
   try {
-    const [list, alerts] = await Promise.all([api("/monitors"), api("/alerts")]);
+    const [list, alerts, sites] = await Promise.all([api("/monitors"), api("/alerts"), api("/sites")]);
     monitors = list;
     showStats();
     showTable();
     showAlerts(alerts);
+    showSites(sites);
     showChartPicker();
     await refreshChart();
     $("last-update").textContent = `Checks every 60 seconds · updated ${new Date().toLocaleTimeString()}`;
@@ -148,18 +150,18 @@ function makeRow(monitor) {
   const button = row.querySelector(".remove");
   button.dataset.removeId = monitor.id;
   button.setAttribute("aria-label", `Remove ${monitor.name}`);
-  button.addEventListener("click", () => askToRemove(monitor));
+  button.addEventListener("click", () => askToRemove(monitor.name, `/monitors/${monitor.id}`));
   return row;
 }
 
-function askToRemove(monitor) {
+function askToRemove(name, path) {
   const dialog = $("remove-dialog");
-  $("remove-title").textContent = `Remove ${monitor.name}?`;
+  $("remove-title").textContent = `Remove ${name}?`;
   dialog.returnValue = "cancel"; // Esc also means cancel
   dialog.onclose = async () => {
     if (dialog.returnValue !== "remove") return;
     try {
-      await api(`/monitors/${monitor.id}`, { method: "DELETE" });
+      await api(path, { method: "DELETE" });
     } catch (error) {
       console.error(error); // already gone, or the refresh below shows the banner
     }
@@ -175,9 +177,10 @@ function showAlerts(alerts) {
     makeAlert("warn", `SSL for ${m.name} expires in ${m.ssl_days_left} days`, "Renew the certificate"),
   );
   const changes = alerts.map((alert) => {
-    const text = alert.status === "up" ? `${alert.monitor} recovered` : `${alert.monitor} is down`;
+    const texts = { up: "recovered", down: "is down", port: "has a new open port" };
+    const text = `${alert.monitor} ${texts[alert.status]}`;
     const time = new Date(alert.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-    return makeAlert(alert.status, text, alert.error ? `${time} · ${alert.error}` : time);
+    return makeAlert(alert.status === "port" ? "warn" : alert.status, text, alert.error ? `${time} · ${alert.error}` : time);
   });
   const all = [...expiring, ...changes];
   $("alert-list").replaceChildren(...(all.length ? all : [makeAlert("none", "No alerts", "Nothing went down in the last 7 days")]));
@@ -272,5 +275,6 @@ function setTheme(theme) {
   localStorage.setItem("theme", theme); // remember it for the next visit
 }
 
+setUpPorts({ api, refresh, askToRemove });
 setTheme(localStorage.getItem("theme") ?? "dark");
 refreshForever();

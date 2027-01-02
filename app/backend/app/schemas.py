@@ -1,10 +1,11 @@
 """Shape of the JSON that the API accepts and returns."""
 
+import re
 from datetime import datetime
 from enum import Enum
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class MonitorType(str, Enum):
@@ -65,6 +66,49 @@ class HistoryPoint(BaseModel):
 
 class Alert(BaseModel):
     monitor: str
-    status: str  # "down" or "up" (recovered)
+    status: str  # "down", "up" (recovered) or "port" (a new open port)
     at: datetime
     error: str | None
+
+
+DOMAIN_PATTERN = re.compile(
+    r"([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]"
+)
+
+
+class SiteCreate(BaseModel):
+    domain: str = Field(min_length=1, max_length=480, examples=["example.com"])
+
+    @field_validator("domain")
+    @classmethod
+    def clean_domain(cls, value: str) -> str:
+        """Turn https://Example.com/page into example.com."""
+        value = value.strip()
+        host = urlsplit(value if "://" in value else "//" + value).hostname or ""
+        host = host.rstrip(".")
+        # 240, because "_netpulse." is added in front and DNS allows 253.
+        if len(host) > 240 or not DOMAIN_PATTERN.fullmatch(host):
+            raise ValueError("Enter a domain name, like example.com")
+        return host
+
+
+class OpenPortOut(BaseModel):
+    port: int
+    service: str  # what usually runs on this port, not what we measured
+    risk: str  # "high", "medium" or "normal"
+    why: str
+    fix: str
+    is_new: bool
+
+
+class SiteOut(BaseModel):
+    id: int
+    domain: str
+    needs_code: bool  # False only for the practice site
+    dns_name: str
+    dns_value: str
+    ip: str | None
+    last_scan_at: datetime | None  # empty until the first scan
+    error: str | None  # why the latest try did not scan
+    ports_checked: int
+    open_ports: list[OpenPortOut]
