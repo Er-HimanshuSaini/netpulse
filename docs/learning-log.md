@@ -11,3 +11,7 @@
 - Learned: nginx as a web server and reverse proxy, and a page that polls an API
 - Problem: http://127.0.0.1:8000 showed "Not Found"
 - Fix: port 8000 is only the backend. nginx serves the dashboard on http://localhost:8080
+## Step 4 - Docker
+- Learned: Dockerfile, image and container, and Docker Compose to run the database, backend and dashboard together
+- Problem: Docker did not run on my laptop because WSL was broken
+- Fix: ran Docker in GitHub Codespaces. `docker ps` showed all three containers healthy
