@@ -19,4 +19,8 @@ Open http://localhost:8080. In GitHub Codespaces, open the **Ports** tab and cli
 
 Stop it with `Ctrl+C`. `docker compose down` removes the containers but keeps the data. `docker compose down -v` deletes the data too.
 
+## Port check
+
+Add a site in the **Port check** card to see which of 25 common ports are open, the risk of each and the fix. NetPulse scans a site only after its owner adds a code to its DNS. To try it without a domain, add `scanme.nmap.org`. Details: [app/backend/README.md](app/backend/README.md#port-check)
+
 There is no login yet, so keep port 8080 **private** in the Ports tab.

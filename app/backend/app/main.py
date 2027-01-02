@@ -13,10 +13,13 @@ from sqlalchemy.orm import Session
 
 from .checker import check_monitors, checker_loop
 from .database import Base, engine, get_db
-from .history import get_alerts, get_history
+from .history import ALERT_LIMIT, get_alerts, get_history
 from .metrics import build_metrics
 from .models import CheckResult, Monitor, utc_now
+from .port_scanner import port_scan_loop
 from .schemas import Alert, HistoryPoint, MonitorCreate, MonitorOut
+from .sites import get_port_alerts
+from .sites import router as sites_router
 
 
 @asynccontextmanager
@@ -24,11 +27,14 @@ async def lifespan(app: FastAPI):
     """Before yield: runs at start-up. After yield: runs at shutdown."""
     Base.metadata.create_all(engine)
     checker = asyncio.create_task(checker_loop())
+    port_scanner = asyncio.create_task(port_scan_loop())
     yield
     checker.cancel()
+    port_scanner.cancel()
 
 
 app = FastAPI(title="NetPulse API", version="0.1.0", lifespan=lifespan)
+app.include_router(sites_router)
 Db = Annotated[Session, Depends(get_db)]  # "give me a database session"
 
 
@@ -116,4 +122,5 @@ def monitor_history(monitor_id: int, db: Db) -> list[HistoryPoint]:
 
 @app.get("/api/alerts")
 def list_alerts(db: Db) -> list[Alert]:
-    return get_alerts(db)
+    alerts = get_alerts(db) + get_port_alerts(db)
+    return sorted(alerts, key=lambda alert: alert.at, reverse=True)[:ALERT_LIMIT]
